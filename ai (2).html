@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가상기업의 AI 인사팀 · 채용 관리</title>
+<style>
+:root{--k:#151515;--r:#d7262b;--rd:#a30f14;--rl:#fdecec;--rm:#f6c9ca;--line:#f0c8c9;--mut:#6d6862}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff;color:var(--k);font-size:14px;line-height:1.5}
+header{background:var(--k);color:#fff;padding:12px 16px;border-bottom:4px solid var(--r)}
+header b{font-size:17px}header small{color:#bbb;display:block}
+main{max-width:1180px;margin:0 auto;padding:14px;display:grid;gap:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid transparent;border-radius:8px;padding:7px 12px;background:var(--r);color:#fff;transition:.15s}
+button:hover{filter:brightness(.95)}
+button:disabled{background:#bbb;cursor:default;filter:none}
+button.sub{background:#fff;color:var(--k);border-color:var(--line);font-size:12px;padding:5px 9px}
+button.sub.on{background:var(--r);color:#fff;border-color:var(--r);font-weight:700}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-width:0;background:#fff}
+textarea{resize:vertical}
+.shell{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;align-items:start}
+.side{position:sticky;top:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:4px}
+.side h3{font-size:11px;color:var(--k);margin:8px 6px 2px;font-weight:700}
+.side button{background:#fff;color:var(--k);text-align:left;width:100%;display:flex;justify-content:space-between;gap:6px;font-size:13px}
+.side button.on{background:var(--r);color:#fff;font-weight:700}
+.side b{background:var(--rd);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+.pane{display:grid;gap:12px;min-width:0;align-content:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+h2{font-size:15px;margin-bottom:8px;border-left:4px solid var(--k);padding-left:8px}
+.mut{color:var(--mut);font-size:12px;white-space:pre-line}
+.box{border-left:4px solid var(--r);background:var(--rl);padding:10px;border-radius:6px;margin-top:8px;overflow-wrap:anywhere}
+.box.ok{background:#fff;border:1px solid var(--r);border-left-width:4px}
+.row,.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row.between{justify-content:space-between}
+.row>.grow{flex:1;min-width:130px}
+.stack{display:grid;gap:12px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label.f{display:block;margin-bottom:8px}
+label.t{display:flex;gap:8px;padding:3px 0;align-items:flex-start}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
+.tile{position:relative;background:var(--rl);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;border:1px solid transparent}
+.tile:hover{border-color:var(--r)}
+.tile b{display:block;font-size:22px;color:var(--k)}
+.tile span{font-size:12px;color:var(--k)}
+.tile .tip{display:none;position:fixed;z-index:90;max-width:340px;width:max-content;background:var(--k);color:#fff;padding:10px 12px;border-radius:10px;font-size:12px;text-align:left;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;line-height:1.45}
+.bar{height:8px;background:#eee;border-radius:8px;overflow:hidden;margin:3px 0 8px}
+.bar div{height:100%;background:var(--r)}
+.bdg{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;white-space:nowrap;background:#eee;color:#444}
+.bdg.o{background:var(--rm);color:var(--rd)}
+.bdg.r{background:var(--r);color:#fff}
+.bdg.k{background:var(--k);color:#fff}
+.bdg.m{background:#ececec;color:#666}
+.tbw{overflow-x:auto;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th{background:var(--k);color:#fff;font-size:12px;white-space:nowrap;padding:8px 6px;text-align:left}
+td{padding:8px 6px;border-bottom:1px solid #f4d9da;vertical-align:middle}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.cal-dow{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:4px}
+.cal-cell{min-height:92px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;display:grid;align-content:start;gap:4px}
+.cal-cell.empty{background:#fafafa;border-style:dashed;opacity:.65}
+.cal-cell.today{border-color:var(--r);background:#fffafa}
+.cal-num{font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.cal-ev{font-size:11px;background:var(--rl);border-left:3px solid var(--r);padding:3px 5px;border-radius:4px;cursor:pointer;text-align:left}
+.cal-ev.sel{background:var(--r);color:#fff;border-left-color:var(--k)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:120}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:18px;border:2px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--k);color:#fff;border-left:4px solid var(--r);padding:10px 14px;border-radius:8px;font-size:13px;z-index:200;display:none;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+@media (max-width:820px){
+  .shell,.grid2{grid-template-columns:1fr}
+  .side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side h3{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header>
+  <b>가상기업의 AI 인사팀 · 채용 관리</b>
+  <small>AI 서류 평가 · 면접 캘린더 및 참석 문자 발송 · 중복 지원자 통합 관리</small>
+</header>
+
+<main>
+  <div class="shell">
+    <aside class="side" id="sidebar"></aside>
+    <section class="pane" id="pane"></section>
+  </div>
+</main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'ai_hr_recruitment_v2';
+
+const DEFAULT_STATE = {
+  tab: 'dashboard',
+  weights: { role: 45, exp: 30, fit: 25 },
+  jobs: [
+    {
+      id: 'job-1',
+      title: '신입 프론트엔드 개발자 (React)',
+      dept: '제품개발실',
+      type: '신입',
+      status: '진행중',
+      keywords: ['React', 'TypeScript', '웹성능', '접근성', '협업'],
+      desc: '신입 프론트엔드 개발자를 채용합니다. React와 TypeScript 기반 컴포넌트 설계 및 UI 개선 경험이 있는 분을 환영합니다.'
+    },
+    {
+      id: 'job-2',
+      title: '경력 AI 엔지니어 (LLM/RAG)',
+      dept: 'AI연구소',
+      type: '경력',
+      status: '진행중',
+      keywords: ['LLM', 'RAG', 'Python', '벡터DB', '평가자동화'],
+      desc: '경력 3년 이상 AI 엔지니어를 모십니다. LLM 파이프라인 구축, RAG 검색 고도화, 응답 품질 평가 경험이 필요합니다.'
+    },
+    {
+      id: 'job-3',
+      title: '경력 프로덕트 매니저 (PM)',
+      dept: '비즈니스기획실',
+      type: '경력',
+      status: '마감임박',
+      keywords: ['지표분석', '로드맵', '사용자인터뷰', '실험설계', '커뮤니케이션'],
+      desc: '경력 4년 이상 PM을 찾습니다. 데이터 기반 의사결정과 유관 부서 조율로 핵심 프로덕트 지표를 성장시킨 경험을 중시합니다.'
+    },
+    {
+      id: 'job-4',
+      title: '신입 데이터 분석가 (SQL/BI)',
+      dept: '그로스팀',
+      type: '신입',
+      status: '진행중',
+      keywords: ['SQL', 'Python', '퍼널분석', '대시보드', '가설검증'],
+      desc: '신입 데이터 분석가를 채용합니다. SQL 쿼리 작성과 퍼널/코호트 분석, 시각화 대시보드 제작 역량을 평가합니다.'
+    }
+  ],
+  candidates: [
+    {
+      id: 'cand-1',
+      name: '김서연',
+      phone: '010-2341-8891',
+      email: 'seoyeon.kim@example.com',
+      jobId: 'job-1',
+      expYears: 0,
+      stage: '서류통과',
+      resume: 'React와 TypeScript로 개인 프로젝트 및 팀 웹서비스를 개발했습니다. 웹성능 최적화와 접근성 개선 경험을 보유하고 있으며, 디자이너·백엔드와의 협업 문서를 작성했습니다.'
+    },
+    {
+      id: 'cand-2',
+      name: '박준호',
+      phone: '010-4912-3304',
+      email: 'junho.park@example.com',
+      jobId: 'job-2',
+      expYears: 4,
+      stage: '면접예정',
+      resume: 'Python 기반 LLM 애플리케이션과 RAG 검색 시스템을 구축했습니다. 벡터DB 인덱싱 튜닝과 환각 감지를 위한 평가자동화 파이프라인을 운영한 경력이 있습니다.'
+    },
+    {
+      id: 'cand-3',
+      name: '이민지',
+      phone: '010-7821-5519',
+      email: 'minji.lee@example.com',
+      jobId: 'job-3',
+      expYears: 5,
+      stage: '최종합격',
+      resume: 'B2B/B2C 서비스 로드맵 수립과 지표분석을 주도했습니다. 사용자인터뷰와 A/B 실험설계를 통해 전환율을 개선하고 개발·디자인 조직과 긴밀히 협업했습니다.'
+    },
+    {
+      id: 'cand-4',
+      name: '김서연',
+      phone: '010-2341-8891',
+      email: 'seoyeon.kim@example.com',
+      jobId: 'job-4',
+      expYears: 0,
+      stage: '서류접수',
+      resume: 'SQL과 Python으로 고객 행동 로그를 분석하고 퍼널분석 대시보드를 만들었습니다. 가설검증을 통해 캠페인 효율을 비교한 프로젝트 경험이 있습니다.'
+    },
+    {
+      id: 'cand-5',
+      name: '정다은',
+      phone: '010-6190-7742',
+      email: 'daeun.jung@example.com',
+      jobId: 'job-1',
+      expYears: 1,
+      stage: '서류통과',
+      resume: 'React와 TypeScript 기반 대시보드 UI를 구현했으며, 렌더링 성능 개선과 웹접근성 점검을 수행했습니다. 팀 코드리뷰와 문서화 협업에 강점이 있습니다.'
+    },
+    {
+      id: 'cand-6',
+      name: '박준호',
+      phone: '010-4912-3304',
+      email: 'junho.park@example.com',
+      jobId: 'job-1',
+      expYears: 4,
+      stage: '서류접수',
+      resume: '사내 AI 어시스턴트 웹 인터페이스를 React와 TypeScript로 개발했습니다. 스트리밍 응답 처리와 상태 관리 최적화 경험이 있습니다.'
+    }
+  ],
+  interviews: [],
+  calendarView: true,
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  selectedInterviewId: null,
+  smsLogs: []
+};
+
+function seedDefaultInterviews(state) {
+  if (state.interviews && state.interviews.length > 0) return;
+  const y = state.calYear;
+  const m = String(state.calMonth + 1).padStart(2, '0');
+  state.interviews = [
+    {
+      id: 'iv-1',
+      jobId: 'job-2',
+      date: `${y}-${m}-10`,
+      time: '14:00',
+      location: '본관 4층 AI룸',
+      interviewer: '기술리드 · AI연구소장',
+      attendees: {
+        'cand-2': '미확인'
+      }
+    },
+    {
+      id: 'iv-2',
+      jobId: 'job-1',
+      date: `${y}-${m}-15`,
+      time: '10:30',
+      location: '본관 3층 미팅룸B',
+      interviewer: '프론트엔드 파트장 · 인사팀',
+      attendees: {
+        'cand-1': '미확인',
+        'cand-5': '미확인'
+      }
+    }
+  ];
+  state.selectedInterviewId = 'iv-1';
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const init = structuredClone(DEFAULT_STATE);
+      seedDefaultInterviews(init);
+      return init;
+    }
+    const parsed = JSON.parse(raw);
+    const merged = {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      weights: { ...DEFAULT_STATE.weights, ...(parsed.weights || {}) }
+    };
+    if (!Array.isArray(merged.jobs) || merged.jobs.length === 0) merged.jobs = structuredClone(DEFAULT_STATE.jobs);
+    if (!Array.isArray(merged.candidates)) merged.candidates = structuredClone(DEFAULT_STATE.candidates);
+    if (!Array.isArray(merged.interviews)) merged.interviews = [];
+    if (!Array.isArray(merged.smsLogs)) merged.smsLogs = [];
+    if (merged.interviews.length === 0) seedDefaultInterviews(merged);
+    if (!merged.selectedInterviewId && merged.interviews.length > 0) {
+      merged.selectedInterviewId = merged.interviews[0].id;
+    }
+    return merged;
+  } catch (e) {
+    const fallback = structuredClone(DEFAULT_STATE);
+    seedDefaultInterviews(fallback);
+    return fallback;
+  }
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('브라우저 저장 공간에 기록하는 중 오류가 발생했습니다.');
+  }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+function getJob(jobId) {
+  return state.jobs.find(j => j.id === jobId) || { title: '미지정 직무', dept: '-', type: '경력', status: '마감', keywords: [] };
+}
+
+function evaluateCandidate(cand, customResumeText, customExpYears) {
+  const job = getJob(cand.jobId);
+  const text = (customResumeText ?? cand.resume ?? '').toLowerCase();
+  const exp = customExpYears ?? Number(cand.expYears || 0);
+  const kws = Array.isArray(job.keywords) && job.keywords.length ? job.keywords : ['협업', '문제해결'];
+
+  const matched = kws.filter(k => text.includes(String(k).toLowerCase()));
+  const roleScore = Math.min(100, Math.round(45 + (matched.length / kws.length) * 55));
+
+  let expScore = 70;
+  if (job.type === '신입') {
+    expScore = exp <= 1 ? 92 : exp <= 3 ? 80 : 68;
+  } else {
+    if (exp >= 3 && exp <= 8) expScore = 94;
+    else if (exp > 8) expScore = 86;
+    else if (exp >= 1) expScore = 72;
+    else expScore = 55;
+  }
+
+  const fitKeywords = ['협업', '소통', '개선', '주도', '책임', '문서', '실험', '분석', '성장'];
+  const fitHits = fitKeywords.filter(w => text.includes(w)).length;
+  const fitScore = Math.min(100, Math.round(62 + fitHits * 6));
+
+  const wSum = Math.max(1, Number(state.weights.role || 0) + Number(state.weights.exp || 0) + Number(state.weights.fit || 0));
+  const totalScore = Math.round(
+    (roleScore * Number(state.weights.role || 0) +
+     expScore * Number(state.weights.exp || 0) +
+     fitScore * Number(state.weights.fit || 0)) / wSum
+  );
+
+  return {
+    totalScore,
+    roleScore,
+    expScore,
+    fitScore,
+    matched,
+    missing: kws.filter(k => !matched.includes(k))
+  };
+}
+
+function getDuplicateGroups() {
+  const map = new Map();
+  for (const c of state.candidates) {
+    const cleanPhone = (c.phone || '').replace(/[^0-9]/g, '');
+    const cleanEmail = (c.email || '').trim().toLowerCase();
+    const cleanName = (c.name || '').trim().toLowerCase();
+    const key = cleanPhone || cleanEmail || cleanName;
+    if (!key) continue;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(c);
+  }
+  return [...map.values()].filter(list => list.length > 1);
+}
+
+function isDuplicateCandidate(candId) {
+  return getDuplicateGroups().some(group => group.some(c => c.id === candId));
+}
+
+function renderSidebar() {
+  const dupCount = getDuplicateGroups().length;
+  const openJobCount = state.jobs.filter(j => j.status !== '마감').length;
+  const side = document.getElementById('sidebar');
+  side.innerHTML = `
+    <h3>채용 운영</h3>
+    <button class="${state.tab === 'dashboard' ? 'on' : ''}" data-tab="dashboard">
+      <span>채용 대시보드</span>
+    </button>
+    <button class="${state.tab === 'jobs' ? 'on' : ''}" data-tab="jobs">
+      <span>채용 공고 관리</span><b>${openJobCount}</b>
+    </button>
+    <button class="${state.tab === 'candidates' ? 'on' : ''}" data-tab="candidates">
+      <span>지원자 · AI 평가</span><b>${state.candidates.length}</b>
+    </button>
+    <button class="${state.tab === 'duplicates' ? 'on' : ''}" data-tab="duplicates">
+      <span>중복 지원자 확인</span><b>${dupCount}</b>
+    </button>
+    <h3>면접 및 AI 도구</h3>
+    <button class="${state.tab === 'interviews' ? 'on' : ''}" data-tab="interviews">
+      <span>면접 캘린더 · 문자</span><b>${state.interviews.length}</b>
+    </button>
+    <button class="${state.tab === 'sandbox' ? 'on' : ''}" data-tab="sandbox">
+      <span>이력서 샌드박스 · 설정</span>
+    </button>
+  `;
+  side.querySelectorAll('button[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tab = btn.dataset.tab;
+      saveState();
+      renderAll();
+    });
+  });
+}
+
+function attachHoverTooltips(container) {
+  container.querySelectorAll('.tile').forEach(tile => {
+    const tip = tile.querySelector('.tip');
+    if (!tip) return;
+    tile.addEventListener('mouseenter', e => {
+      tip.style.display = 'block';
+      moveTip(tip, e);
+    });
+    tile.addEventListener('mousemove', e => moveTip(tip, e));
+    tile.addEventListener('mouseleave', () => {
+      tip.style.display = 'none';
+    });
+  });
+}
+
+function moveTip(tip, e) {
+  const pad = 14;
+  let x = e.clientX + pad;
+  let y = e.clientY + pad;
+  const rect = tip.getBoundingClientRect();
+  if (x + rect.width > window.innerWidth - 10) x = Math.max(10, e.clientX - rect.width - pad);
+  if (y + rect.height > window.innerHeight - 10) y = Math.max(10, e.clientY - rect.height - pad);
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+
+function groupCandidatesByJob(filterFn) {
+  const lines = [];
+  for (const job of state.jobs) {
+    const matchedCands = state.candidates.filter(c => c.jobId === job.id && filterFn(c));
+    if (matchedCands.length > 0) {
+      const names = matchedCands.map(c => `${c.name}(${c.stage})`).join(', ');
+      lines.push(`[${job.title}] ${matchedCands.length}명 — ${names}`);
+    }
+  }
+  return lines.length ? lines.join('\n') : '해당 조건의 지원자가 없습니다.';
+}
+
+function renderDashboard(pane) {
+  const openJobs = state.jobs.filter(j => j.status !== '마감');
+  const passedCands = state.candidates.filter(c => ['서류통과', '면접예정', '최종합격'].includes(c.stage));
+  const hiredCands = state.candidates.filter(c => c.stage === '최종합격');
+  const scores = state.candidates.map(c => evaluateCandidate(c).totalScore);
+  const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+
+  const openJobsTip = openJobs.length
+    ? openJobs.map(j => `• ${j.title} [${j.type} · ${j.status}]`).join('\n')
+    : '현재 오픈된 공고가 없습니다.';
+  const allCandsTip = groupCandidatesByJob(() => true);
+  const passedCandsTip = groupCandidatesByJob(c => ['서류통과', '면접예정', '최종합격'].includes(c.stage));
+  const hiredCandsTip = groupCandidatesByJob(c => c.stage === '최종합격');
+
+  const stages = ['서류접수', '서류통과', '면접예정', '최종합격'];
+
+  const entryOpenJobs = openJobs.filter(j => j.type === '신입');
+  const careerOpenJobs = openJobs.filter(j => j.type !== '신입');
+
+  pane.innerHTML = `
+    <div class="card">
+      <h2>실시간 채용 현황 요약 <span class="mut">(항목에 마우스를 올리면 상세 목록이 표시됩니다)</span></h2>
+      <div class="tiles">
+        <div class="tile">
+          <b>${openJobs.length}건</b>
+          <span>오픈 채용 공고</span>
+          <div class="tip">${openJobsTip}</div>
+        </div>
+        <div class="tile">
+          <b>${state.candidates.length}명</b>
+          <span>총 지원자 수 (직무별)</span>
+          <div class="tip">${allCandsTip}</div>
+        </div>
+        <div class="tile">
+          <b>${passedCands.length}명</b>
+          <span>서류 통과자 (직무별)</span>
+          <div class="tip">${passedCandsTip}</div>
+        </div>
+        <div class="tile">
+          <b>${hiredCands.length}명</b>
+          <span>최종 합격 (직무별)</span>
+          <div class="tip">${hiredCandsTip}</div>
+        </div>
+        <div class="tile">
+          <b>${avgScore}점</b>
+          <span>AI 평균 적합도</span>
+          <div class="tip">현재 가중치: 직무 ${state.weights.role}% · 경력 ${state.weights.exp}% · 컬처핏 ${state.weights.fit}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>채용 파이프라인 단계별 현황</h2>
+        ${stages.map(st => {
+          const cnt = state.candidates.filter(c => c.stage === st).length;
+          const pct = state.candidates.length ? Math.round((cnt / state.candidates.length) * 100) : 0;
+          return `
+            <div class="row between">
+              <span><b>${st}</b></span>
+              <span class="mut">${cnt}명 (${pct}%)</span>
+            </div>
+            <div class="bar"><div style="width:${pct}%"></div></div>
+          `;
+        }).join('')}
+        <div class="box ok" style="margin-top:12px">
+          <div class="row between">
+            <span><b>중복 지원 탐지</b></span>
+            <span class="bdg ${getDuplicateGroups().length ? 'r' : 'm'}">${getDuplicateGroups().length}건</span>
+          </div>
+          <p class="mut" style="margin-top:4px">동일 연락처/이메일 기준 복수 공고 지원 여부를 자동 집계합니다.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>오픈 채용 현황 (신입 / 경력)</h2>
+        <div class="tiles" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+          <div class="tile" style="padding:10px 8px">
+            <b>${entryOpenJobs.length}건</b>
+            <span>신입 채용 오픈</span>
+            <div class="tip">${entryOpenJobs.length ? entryOpenJobs.map(j => `• ${j.title} (${j.status})`).join('\n') : '오픈된 신입 공고가 없습니다.'}</div>
+          </div>
+          <div class="tile" style="padding:10px 8px">
+            <b>${careerOpenJobs.length}건</b>
+            <span>경력 채용 오픈</span>
+            <div class="tip">${careerOpenJobs.length ? careerOpenJobs.map(j => `• ${j.title} (${j.status})`).join('\n') : '오픈된 경력 공고가 없습니다.'}</div>
+          </div>
+        </div>
+
+        <div class="stack" style="gap:10px">
+          <div>
+            <div class="row between" style="margin-bottom:4px">
+              <span class="bdg o">신입 채용 (${entryOpenJobs.length}건)</span>
+              <span class="mut" style="font-size:11px">오픈 포지션</span>
+            </div>
+            ${entryOpenJobs.length === 0
+              ? `<div class="mut" style="padding:7px 9px;background:#fafafa;border-radius:6px">오픈된 신입 채용 공고가 없습니다.</div>`
+              : entryOpenJobs.map(j => {
+                  const cnt = state.candidates.filter(c => c.jobId === j.id).length;
+                  return `
+                    <div class="box ok" style="margin-top:4px;padding:7px 10px">
+                      <div class="row between">
+                        <div>
+                          <b>${j.title}</b>
+                          <div class="mut" style="font-size:11px">${j.dept} · 지원자 ${cnt}명</div>
+                        </div>
+                        <span class="bdg ${j.status === '진행중' ? 'r' : 'o'}">${j.status}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+            }
+          </div>
+
+          <div>
+            <div class="row between" style="margin-bottom:4px">
+              <span class="bdg k">경력 채용 (${careerOpenJobs.length}건)</span>
+              <span class="mut" style="font-size:11px">오픈 포지션</span>
+            </div>
+            ${careerOpenJobs.length === 0
+              ? `<div class="mut" style="padding:7px 9px;background:#fafafa;border-radius:6px">오픈된 경력 채용 공고가 없습니다.</div>`
+              : careerOpenJobs.map(j => {
+                  const cnt = state.candidates.filter(c => c.jobId === j.id).length;
+                  return `
+                    <div class="box ok" style="margin-top:4px;padding:7px 10px">
+                      <div class="row between">
+                        <div>
+                          <b>${j.title}</b>
+                          <div class="mut" style="font-size:11px">${j.dept} · 지원자 ${cnt}명</div>
+                        </div>
+                        <span class="bdg ${j.status === '진행중' ? 'r' : 'o'}">${j.status}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  attachHoverTooltips(pane);
+}
+
+function renderJobs(pane) {
+  pane.innerHTML = `
+    <div class="card">
+      <h2>신규 채용 공고 등록</h2>
+      <form id="jobForm" class="stack">
+        <div class="grid2">
+          <label class="f">공고명
+            <input type="text" name="title" placeholder="예: 시니어 백엔드 개발자" required>
+          </label>
+          <label class="f">소속 부서
+            <input type="text" name="dept" placeholder="예: 플랫폼개발실" required>
+          </label>
+        </div>
+        <div class="grid2">
+          <label class="f">채용 구분
+            <select name="type">
+              <option value="신입">신입</option>
+              <option value="경력">경력</option>
+            </select>
+          </label>
+          <label class="f">공고 상태
+            <select name="status">
+              <option value="진행중">진행중</option>
+              <option value="마감임박">마감임박</option>
+              <option value="마감">마감</option>
+            </select>
+          </label>
+        </div>
+        <label class="f">AI 핵심 평가 키워드 (쉼표로 구분)
+          <input type="text" name="keywords" placeholder="예: Node.js, 분산시스템, 트래픽최적화, 테스트자동화">
+        </label>
+        <label class="f">직무 상세 설명
+          <textarea name="desc" rows="2" placeholder="주요 업무 및 우대사항을 입력하세요."></textarea>
+        </label>
+        <div class="row">
+          <button type="submit">공고 등록</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>등록된 채용 공고 (${state.jobs.length}건)</h2>
+      <div class="stack">
+        ${state.jobs.map(job => {
+          const cCount = state.candidates.filter(c => c.jobId === job.id).length;
+          return `
+            <div class="box ok">
+              <div class="row between">
+                <div>
+                  <span class="bdg ${job.type === '신입' ? 'o' : 'k'}">${job.type}</span>
+                  <span class="bdg ${job.status === '진행중' ? 'r' : job.status === '마감임박' ? 'o' : 'm'}">${job.status}</span>
+                  <b style="margin-left:4px">${job.title}</b>
+                  <span class="mut"> · ${job.dept} · 지원자 ${cCount}명</span>
+                </div>
+                <div class="row">
+                  <select class="job-status-sel" data-id="${job.id}" style="width:auto">
+                    <option value="진행중" ${job.status === '진행중' ? 'selected' : ''}>진행중</option>
+                    <option value="마감임박" ${job.status === '마감임박' ? 'selected' : ''}>마감임박</option>
+                    <option value="마감" ${job.status === '마감' ? 'selected' : ''}>마감</option>
+                  </select>
+                </div>
+              </div>
+              <p class="mut" style="margin-top:6px">${job.desc || ''}</p>
+              <div class="chips" style="margin-top:8px">
+                ${(job.keywords || []).map(k => `<span class="bdg m">#${k}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  pane.querySelector('#jobForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const title = String(fd.get('title') || '').trim();
+    const dept = String(fd.get('dept') || '').trim();
+    if (!title || !dept) return;
+    const kws = String(fd.get('keywords') || '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    state.jobs.unshift({
+      id: 'job-' + Date.now(),
+      title,
+      dept,
+      type: fd.get('type') === '신입' ? '신입' : '경력',
+      status: fd.get('status') || '진행중',
+      keywords: kws.length ? kws : ['협업', '문제해결'],
+      desc: String(fd.get('desc') || '').trim()
+    });
+    saveState();
+    showToast('신규 채용 공고가 등록되었습니다.');
+    renderAll();
+  });
+
+  pane.querySelectorAll('.job-status-sel').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const job = state.jobs.find(j => j.id === sel.dataset.id);
+      if (!job) return;
+      job.status = sel.value;
+      saveState();
+      showToast(`"${job.title}" 상태가 ${job.status}(으)로 변경되었습니다.`);
+      renderAll();
+    });
+  });
+}
+
+function renderCandidates(pane) {
+  pane.innerHTML = `
+    <div class="card">
+      <h2>지원자 등록 및 AI 서류 자동 평가</h2>
+      <form id="candForm" class="stack">
+        <div class="grid2">
+          <label class="f">지원자 성명
+            <input type="text" name="name" placeholder="예: 홍길동" required>
+          </label>
+          <label class="f">지원 공고
+            <select name="jobId">
+              ${state.jobs.map(j => `<option value="${j.id}">[${j.type}] ${j.title}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <div class="grid2">
+          <label class="f">연락처
+            <input type="text" name="phone" placeholder="010-1234-5678" required>
+          </label>
+          <label class="f">이메일 / 경력(년)
+            <div class="row">
+              <input type="email" name="email" class="grow" placeholder="name@example.com">
+              <input type="number" name="expYears" min="0" max="40" value="0" style="width:90px">
+            </div>
+          </label>
+        </div>
+        <label class="f">이력서 / 포트폴리오 요약 텍스트
+          <textarea name="resume" rows="3" placeholder="주요 프로젝트, 사용 기술, 협업 및 성과 경험을 입력하세요." required></textarea>
+        </label>
+        <div class="row">
+          <button type="submit">지원자 등록 및 AI 평가 실행</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>지원자 목록 및 AI 평가 결과 (${state.candidates.length}명)</h2>
+      <div class="tbw">
+        <table>
+          <thead>
+            <tr>
+              <th>지원자</th>
+              <th>지원 직무</th>
+              <th>AI 적합도</th>
+              <th>핵심 키워드</th>
+              <th>진행 단계</th>
+              <th>상세</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.candidates.map(c => {
+              const job = getJob(c.jobId);
+              const ev = evaluateCandidate(c);
+              const isDup = isDuplicateCandidate(c.id);
+              return `
+                <tr>
+                  <td>
+                    <b>${c.name}</b>
+                    ${isDup ? `<span class="bdg r" style="margin-left:4px">중복</span>` : ''}
+                    <div class="mut">${c.phone} · ${c.expYears}년차</div>
+                  </td>
+                  <td>
+                    <div>${job.title}</div>
+                    <span class="bdg ${job.type === '신입' ? 'o' : 'k'}">${job.type}</span>
+                  </td>
+                  <td>
+                    <b>${ev.totalScore}점</b>
+                    <div class="mut">직무 ${ev.roleScore} · 경력 ${ev.expScore} · 컬처 ${ev.fitScore}</div>
+                  </td>
+                  <td>
+                    ${ev.matched.length
+                      ? ev.matched.map(m => `<span class="bdg o" style="margin:1px">${m}</span>`).join('')
+                      : `<span class="mut">일치 키워드 없음</span>`
+                    }
+                  </td>
+                  <td>
+                    <select class="stage-sel" data-id="${c.id}" style="width:auto">
+                      ${['서류접수', '서류통과', '면접예정', '최종합격', '불합격'].map(st =>
+                        `<option value="${st}" ${c.stage === st ? 'selected' : ''}>${st}</option>`
+                      ).join('')}
+                    </select>
+                  </td>
+                  <td>
+                    <button class="sub detail-btn" data-id="${c.id}">리포트</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  pane.querySelector('#candForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = String(fd.get('name') || '').trim();
+    const phone = String(fd.get('phone') || '').trim();
+    const resume = String(fd.get('resume') || '').trim();
+    if (!name || !phone || !resume) return;
+    state.candidates.unshift({
+      id: 'cand-' + Date.now(),
+      name,
+      phone,
+      email: String(fd.get('email') || '').trim(),
+      jobId: String(fd.get('jobId') || state.jobs[0].id),
+      expYears: Number(fd.get('expYears') || 0),
+      stage: '서류접수',
+      resume
+    });
+    saveState();
+    showToast(`${name} 지원자가 등록되고 AI 서류 평가가 완료되었습니다.`);
+    renderAll();
+  });
+
+  pane.querySelectorAll('.stage-sel').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const cand = state.candidates.find(c => c.id === sel.dataset.id);
+      if (!cand) return;
+      cand.stage = sel.value;
+      saveState();
+      showToast(`${cand.name}님의 단계가 "${cand.stage}"(으)로 변경되었습니다.`);
+      renderAll();
+    });
+  });
+
+  pane.querySelectorAll('.detail-btn').forEach(btn => {
+    btn.addEventListener('click', () => openCandidateModal(btn.dataset.id));
+  });
+}
+
+function openCandidateModal(candId) {
+  const cand = state.candidates.find(c => c.id === candId);
+  if (!cand) return;
+  const job = getJob(cand.jobId);
+  const ev = evaluateCandidate(cand);
+  const modalBg = document.getElementById('modalBg');
+  const modalBox = document.getElementById('modalBox');
+  modalBox.innerHTML = `
+    <div class="row between" style="margin-bottom:10px">
+      <h2>${cand.name} · AI 서류 상세 리포트</h2>
+      <button class="sub" id="closeModalBtn">닫기</button>
+    </div>
+    <p class="mut">지원 직무: ${job.title} (${job.type}) · 연락처: ${cand.phone} · 이메일: ${cand.email || '-'}</p>
+    <div class="tiles" style="margin-top:10px">
+      <div class="tile"><b>${ev.totalScore}점</b><span>종합 적합도</span></div>
+      <div class="tile"><b>${ev.roleScore}점</b><span>직무 역량</span></div>
+      <div class="tile"><b>${ev.expScore}점</b><span>경력 적합도</span></div>
+      <div class="tile"><b>${ev.fitScore}점</b><span>컬처핏</span></div>
+    </div>
+    <div class="box ok">
+      <b>매칭 키워드</b>
+      <div class="chips" style="margin-top:6px">
+        ${ev.matched.length ? ev.matched.map(k => `<span class="bdg o">#${k}</span>`).join('') : '<span class="mut">없음</span>'}
+      </div>
+      <b style="display:block;margin-top:10px">보완 확인 필요 키워드</b>
+      <div class="chips" style="margin-top:6px">
+        ${ev.missing.length ? ev.missing.map(k => `<span class="bdg m">#${k}</span>`).join('') : '<span class="mut">없음</span>'}
+      </div>
+    </div>
+    <div class="box" style="margin-top:10px">
+      <b>제출 이력서 요약</b>
+      <p class="mut" style="margin-top:4px;color:var(--k)">${cand.resume}</p>
+    </div>
+  `;
+  modalBg.classList.add('open');
+  modalBox.querySelector('#closeModalBtn').addEventListener('click', () => modalBg.classList.remove('open'));
+  modalBg.addEventListener('click', e => {
+    if (e.target === modalBg) modalBg.classList.remove('open');
+  }, { once: true });
+}
+
+function renderDuplicates(pane) {
+  const groups = getDuplicateGroups();
+  pane.innerHTML = `
+    <div class="card">
+      <h2>중복 지원자 확인 (${groups.length}건 탐지)</h2>
+      <p class="mut">동일 연락처 또는 이메일을 기준으로 여러 공고에 중복 지원한 인원을 한눈에 비교할 수 있습니다.</p>
+    </div>
+    ${groups.length === 0
+      ? `<div class="card"><p class="mut">현재 중복 지원으로 탐지된 인원이 없습니다.</p></div>`
+      : groups.map((group, idx) => {
+          const primary = group[0];
+          return `
+            <div class="card">
+              <div class="row between" style="margin-bottom:8px">
+                <div>
+                  <span class="bdg r">중복 #${idx + 1}</span>
+                  <b style="margin-left:6px">${primary.name}</b>
+                  <span class="mut"> · ${primary.phone} · ${primary.email || '이메일 미기재'}</span>
+                </div>
+                <span class="bdg o">총 ${group.length}건 지원</span>
+              </div>
+              <div class="tbw">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>지원 공고</th>
+                      <th>구분</th>
+                      <th>AI 적합도</th>
+                      <th>진행 단계</th>
+                      <th>단계 변경</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${group.map(c => {
+                      const job = getJob(c.jobId);
+                      const ev = evaluateCandidate(c);
+                      return `
+                        <tr>
+                          <td><b>${job.title}</b><div class="mut">${job.dept}</div></td>
+                          <td><span class="bdg ${job.type === '신입' ? 'o' : 'k'}">${job.type}</span></td>
+                          <td><b>${ev.totalScore}점</b></td>
+                          <td><span class="bdg r">${c.stage}</span></td>
+                          <td>
+                            <select class="dup-stage-sel" data-id="${c.id}" style="width:auto">
+                              ${['서류접수', '서류통과', '면접예정', '최종합격', '불합격'].map(st =>
+                                `<option value="${st}" ${c.stage === st ? 'selected' : ''}>${st}</option>`
+                              ).join('')}
+                            </select>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('')
+    }
+  `;
+
+  pane.querySelectorAll('.dup-stage-sel').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const cand = state.candidates.find(c => c.id === sel.dataset.id);
+      if (!cand) return;
+      cand.stage = sel.value;
+      saveState();
+      showToast(`${cand.name}님의 (${getJob(cand.jobId).title}) 단계가 "${cand.stage}"(으)로 변경되었습니다.`);
+      renderAll();
+    });
+  });
+}
+
+function buildSmsDraft(cand, iv) {
+  const job = getJob(cand.jobId);
+  return `[가상기업 인사팀] ${cand.name}님, ${job.title} 면접 안내드립니다.\n일시: ${iv.date} ${iv.time}\n장소: ${iv.location}\n당일 최종 참석 여부를 회신 부탁드립니다.`;
+}
+
+function renderInterviews(pane) {
+  const selectedIv = state.interviews.find(i => i.id === state.selectedInterviewId) || state.interviews[0] || null;
+  if (selectedIv) state.selectedInterviewId = selectedIv.id;
+
+  const year = state.calYear;
+  const month = state.calMonth;
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  let calHtml = '';
+  if (state.calendarView) {
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    const cells = [];
+    for (let i = 0; i < firstDay; i++) {
+      cells.push(`<div class="cal-cell empty"></div>`);
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dayIvs = state.interviews.filter(iv => iv.date === dateStr);
+      cells.push(`
+        <div class="cal-cell ${dateStr === todayStr ? 'today' : ''}">
+          <div class="cal-num">
+            <span>${d}일</span>
+            ${dayIvs.length ? `<span class="bdg r">${dayIvs.length}</span>` : ''}
+          </div>
+          ${dayIvs.map(iv => {
+            const job = getJob(iv.jobId);
+            const active = selectedIv && selectedIv.id === iv.id;
+            return `<div class="cal-ev ${active ? 'sel' : ''}" data-iv-id="${iv.id}">${iv.time} · ${job.title}</div>`;
+          }).join('')}
+        </div>
+      `);
+    }
+    calHtml = `
+      <div class="row between" style="margin-top:8px">
+        <div class="row">
+          <button type="button" class="sub" id="prevMonthBtn">◀ 이전 달</button>
+          <b>${year}년 ${month + 1}월</b>
+          <button type="button" class="sub" id="nextMonthBtn">다음 달 ▶</button>
+        </div>
+        <span class="mut">일정을 클릭하면 해당 면접 대상자 및 참석 체크/문자가 표시됩니다.</span>
+      </div>
+      <div class="cal-grid">
+        ${dows.map(w => `<div class="cal-dow">${w}</div>`).join('')}
+        ${cells.join('')}
+      </div>
+    `;
+  } else {
+    calHtml = `
+      <div class="stack" style="margin-top:8px">
+        ${state.interviews.map(iv => {
+          const job = getJob(iv.jobId);
+          const active = selectedIv && selectedIv.id === iv.id;
+          return `
+            <div class="box ${active ? '' : 'ok'}" style="cursor:pointer" data-iv-id="${iv.id}">
+              <div class="row between">
+                <b>${iv.date} ${iv.time} · ${job.title}</b>
+                <span class="bdg ${active ? 'r' : 'm'}">${iv.location}</span>
+              </div>
+              <div class="mut">면접관: ${iv.interviewer || '인사팀'}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  let detailHtml = '';
+  if (selectedIv) {
+    const job = getJob(selectedIv.jobId);
+    const jobCands = state.candidates.filter(c => c.jobId === selectedIv.jobId);
+    detailHtml = `
+      <div class="card">
+        <div class="row between" style="margin-bottom:8px">
+          <div>
+            <h2>선택된 일정 지원자 리스트 · 참석 체크 & 문자 발송</h2>
+            <p class="mut"><b>${job.title}</b> · ${selectedIv.date} ${selectedIv.time} · ${selectedIv.location}</p>
+          </div>
+          <span class="bdg r">대상 ${jobCands.length}명</span>
+        </div>
+
+        ${jobCands.length === 0
+          ? `<p class="mut">해당 직무(${job.title})에 등록된 지원자가 없습니다.</p>`
+          : `<div class="stack">
+              ${jobCands.map(c => {
+                const status = (selectedIv.attendees && selectedIv.attendees[c.id]) || '미확인';
+                const draft = buildSmsDraft(c, selectedIv);
+                const bdgClass = status === '참석' ? 'r' : status === '불참' ? 'm' : 'o';
+                return `
+                  <div class="box ok">
+                    <div class="row between" style="gap:10px">
+                      <div>
+                        <b>${c.name}</b> <span class="mut">(${c.phone} · ${c.stage})</span>
+                        <span class="bdg ${bdgClass}" style="margin-left:6px">당일 ${status}</span>
+                      </div>
+                      <div class="row">
+                        <button type="button" class="sub att-btn ${status === '참석' ? 'on' : ''}" data-iv="${selectedIv.id}" data-cand="${c.id}" data-att="참석">참석</button>
+                        <button type="button" class="sub att-btn ${status === '불참' ? 'on' : ''}" data-iv="${selectedIv.id}" data-cand="${c.id}" data-att="불참">불참</button>
+                      </div>
+                    </div>
+                    <div style="margin-top:8px">
+                      <div class="mut" style="margin-bottom:4px">참석 확인 문자 초안 (수신: ${c.phone})</div>
+                      <textarea class="sms-draft" data-cand="${c.id}" rows="3">${draft}</textarea>
+                      <div class="row between" style="margin-top:6px">
+                        <span class="mut">발송 버튼을 누르면 등록된 연락처(${c.phone})로 발송됩니다.</span>
+                        <button type="button" class="send-sms-btn" data-iv="${selectedIv.id}" data-cand="${c.id}">문자 발송</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>`
+        }
+      </div>
+    `;
+  }
+
+  pane.innerHTML = `
+    <div class="card">
+      <h2>직무 기준 면접 일정 등록</h2>
+      <form id="ivForm" class="stack">
+        <div class="grid2">
+          <label class="f">직무 선택
+            <select name="jobId">
+              ${state.jobs.map(j => `<option value="${j.id}">${j.title} (${j.type})</option>`).join('')}
+            </select>
+          </label>
+          <label class="f">면접 날짜
+            <input type="date" name="date" value="${todayStr}" required>
+          </label>
+        </div>
+        <div class="grid2">
+          <label class="f">면접 시간
+            <input type="time" name="time" value="14:00" required>
+          </label>
+          <label class="f">장소 / 면접관
+            <div class="row">
+              <input type="text" name="location" class="grow" placeholder="예: 본관 3층 미팅룸A" required>
+              <input type="text" name="interviewer" class="grow" placeholder="예: 직무리더 · HR">
+            </div>
+          </label>
+        </div>
+        <div class="row">
+          <button type="submit">면접 일정 등록</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h2>면접 일정 ${state.calendarView ? '캘린더' : '리스트'}</h2>
+        <div class="row">
+          <button type="button" class="sub ${state.calendarView ? 'on' : ''}" id="calModeBtn">캘린더형</button>
+          <button type="button" class="sub ${!state.calendarView ? 'on' : ''}" id="listModeBtn">리스트형</button>
+        </div>
+      </div>
+      ${calHtml}
+    </div>
+
+    ${detailHtml}
+
+    ${state.smsLogs.length ? `
+      <div class="card">
+        <h2>최근 문자 발송 이력 (${state.smsLogs.length}건)</h2>
+        <div class="stack">
+          ${state.smsLogs.slice(0, 5).map(log => `
+            <div class="box ok">
+              <div class="row between">
+                <b>${log.toName} (${log.toPhone})</b>
+                <span class="mut">${log.sentAt}</span>
+              </div>
+              <p class="mut" style="margin-top:4px;color:var(--k)">${log.message}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `;
+
+  pane.querySelector('#ivForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const jobId = String(fd.get('jobId'));
+    const date = String(fd.get('date'));
+    const time = String(fd.get('time'));
+    const location = String(fd.get('location') || '').trim();
+    if (!date || !time || !location) return;
+
+    const attendees = {};
+    state.candidates.filter(c => c.jobId === jobId).forEach(c => {
+      attendees[c.id] = '미확인';
+    });
+
+    const newIv = {
+      id: 'iv-' + Date.now(),
+      jobId,
+      date,
+      time,
+      location,
+      interviewer: String(fd.get('interviewer') || '인사팀').trim(),
+      attendees
+    };
+    state.interviews.push(newIv);
+    state.selectedInterviewId = newIv.id;
+    const dObj = new Date(date + 'T00:00:00');
+    if (!isNaN(dObj.getTime())) {
+      state.calYear = dObj.getFullYear();
+      state.calMonth = dObj.getMonth();
+    }
+    saveState();
+    showToast('면접 일정이 등록되었습니다.');
+    renderAll();
+  });
+
+  pane.querySelector('#calModeBtn').addEventListener('click', () => {
+    state.calendarView = true;
+    saveState();
+    renderAll();
+  });
+
+  pane.querySelector('#listModeBtn').addEventListener('click', () => {
+    state.calendarView = false;
+    saveState();
+    renderAll();
+  });
+
+  const prevBtn = pane.querySelector('#prevMonthBtn');
+  const nextBtn = pane.querySelector('#nextMonthBtn');
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (state.calMonth === 0) { state.calYear -= 1; state.calMonth = 11; }
+      else state.calMonth -= 1;
+      saveState();
+      renderAll();
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      if (state.calMonth === 11) { state.calYear += 1; state.calMonth = 0; }
+      else state.calMonth += 1;
+      saveState();
+      renderAll();
+    });
+  }
+
+  pane.querySelectorAll('[data-iv-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      state.selectedInterviewId = el.dataset.ivId;
+      saveState();
+      renderAll();
+    });
+  });
+
+  pane.querySelectorAll('.att-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const iv = state.interviews.find(x => x.id === btn.dataset.iv);
+      const cand = state.candidates.find(x => x.id === btn.dataset.cand);
+      if (!iv || !cand) return;
+      if (!iv.attendees) iv.attendees = {};
+      iv.attendees[cand.id] = btn.dataset.att;
+      saveState();
+      showToast(`${cand.name}님의 당일 참석 여부가 "${btn.dataset.att}"(으)로 체크되었습니다.`);
+      renderAll();
+    });
+  });
+
+  pane.querySelectorAll('.send-sms-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cand = state.candidates.find(x => x.id === btn.dataset.cand);
+      if (!cand) return;
+      const box = btn.closest('.box');
+      const ta = box ? box.querySelector('.sms-draft') : null;
+      const msg = ta ? ta.value.trim() : '';
+      if (!msg) return;
+      state.smsLogs.unshift({
+        id: 'sms-' + Date.now(),
+        toName: cand.name,
+        toPhone: cand.phone,
+        message: msg,
+        sentAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      });
+      saveState();
+      showToast(`${cand.name}님(${cand.phone})에게 참석 확인 문자를 발송했습니다.`);
+      renderAll();
+    });
+  });
+}
+
+function renderSandbox(pane) {
+  pane.innerHTML = `
+    <div class="card">
+      <h2>AI 평가 가중치 설정</h2>
+      <div class="grid2">
+        <label class="f">직무 역량 비중 (%)
+          <input type="number" id="wRole" min="0" max="100" value="${state.weights.role}">
+        </label>
+        <label class="f">경력 적합도 비중 (%)
+          <input type="number" id="wExp" min="0" max="100" value="${state.weights.exp}">
+        </label>
+      </div>
+      <label class="f">컬처핏 비중 (%)
+        <input type="number" id="wFit" min="0" max="100" value="${state.weights.fit}">
+      </label>
+      <div class="row">
+        <button type="button" id="saveWeightsBtn">가중치 저장</button>
+        <button type="button" class="sub" id="resetDataBtn">초기 샘플 데이터 복원</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>실시간 이력서 분석 샌드박스</h2>
+      <div class="grid2">
+        <label class="f">기준 공고
+          <select id="sbJob">
+            ${state.jobs.map(j => `<option value="${j.id}">[${j.type}] ${j.title}</option>`).join('')}
+          </select>
+        </label>
+        <label class="f">경력 연차 (년)
+          <input type="number" id="sbExp" min="0" max="30" value="2">
+        </label>
+      </div>
+      <label class="f">이력서 텍스트 입력
+        <textarea id="sbText" rows="4" placeholder="테스트할 이력서 내용을 입력하세요."></textarea>
+      </label>
+      <button type="button" id="runSbBtn">AI 적합도 시뮬레이션</button>
+      <div id="sbResult"></div>
+    </div>
+  `;
+
+  pane.querySelector('#saveWeightsBtn').addEventListener('click', () => {
+    state.weights = {
+      role: Math.max(0, Number(pane.querySelector('#wRole').value || 0)),
+      exp: Math.max(0, Number(pane.querySelector('#wExp').value || 0)),
+      fit: Math.max(0, Number(pane.querySelector('#wFit').value || 0))
+    };
+    saveState();
+    showToast('AI 평가 가중치가 저장되었습니다.');
+    renderAll();
+  });
+
+  pane.querySelector('#resetDataBtn').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state = loadState();
+    saveState();
+    showToast('초기 샘플 데이터로 복원되었습니다.');
+    renderAll();
+  });
+
+  pane.querySelector('#runSbBtn').addEventListener('click', () => {
+    const jobId = pane.querySelector('#sbJob').value;
+    const expYears = Number(pane.querySelector('#sbExp').value || 0);
+    const resume = pane.querySelector('#sbText').value || '';
+    const ev = evaluateCandidate({ jobId, expYears, resume }, resume, expYears);
+    pane.querySelector('#sbResult').innerHTML = `
+      <div class="box ok" style="margin-top:10px">
+        <b>예상 AI 적합도: ${ev.totalScore}점</b>
+        <div class="mut" style="margin-top:4px">직무 ${ev.roleScore}점 · 경력 ${ev.expScore}점 · 컬처핏 ${ev.fitScore}점</div>
+        <div class="chips" style="margin-top:8px">
+          ${ev.matched.length ? ev.matched.map(m => `<span class="bdg o">#${m}</span>`).join('') : '<span class="mut">일치 키워드 없음</span>'}
+        </div>
+      </div>
+    `;
+  });
+}
+
+function renderPane() {
+  const pane = document.getElementById('pane');
+  if (state.tab === 'jobs') renderJobs(pane);
+  else if (state.tab === 'candidates') renderCandidates(pane);
+  else if (state.tab === 'duplicates') renderDuplicates(pane);
+  else if (state.tab === 'interviews') renderInterviews(pane);
+  else if (state.tab === 'sandbox') renderSandbox(pane);
+  else renderDashboard(pane);
+}
+
+function renderAll() {
+  renderSidebar();
+  renderPane();
+}
+
+renderAll();
+</script>
+</body>
+</html>
